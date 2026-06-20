@@ -109,7 +109,13 @@ def _fmt_currency(value: float) -> str:
 
 
 def _fmt_pct(value: float) -> str:
+    """Format a decimal rate (e.g. 0.032) as a percentage string."""
     return f"{value * 100:.1f}%"
+
+
+def _fmt_pct_direct(value: float) -> str:
+    """Format a value already expressed as a percentage (e.g. 18.0 → '18.0%')."""
+    return f"{value:.1f}%"
 
 
 def _kpi_children(
@@ -118,8 +124,14 @@ def _kpi_children(
     delta: float,
     is_currency: bool,
     positive_is_good: bool = True,
+    pct_direct: bool = False,
 ) -> list:
-    delta_abs = _fmt_currency(abs(delta)) if is_currency else _fmt_pct(abs(delta))
+    if is_currency:
+        delta_abs = _fmt_currency(abs(delta))
+    elif pct_direct:
+        delta_abs = _fmt_pct_direct(abs(delta))
+    else:
+        delta_abs = _fmt_pct(abs(delta))
     sign = "+" if delta >= 0 else "−"
     delta_str = f"{sign}{delta_abs}"
 
@@ -179,9 +191,9 @@ def update_dashboard(segments: list, n_months: int) -> tuple:
         is_currency=False, positive_is_good=False,
     )
     kpi_var = _kpi_children(
-        "Value at Risk (VaR)", _fmt_pct(latest["var"]),
+        "Value at Risk (VaR)", _fmt_pct_direct(latest["var"]),
         latest["var"] - previous["var"],
-        is_currency=False, positive_is_good=False,
+        is_currency=False, positive_is_good=False, pct_direct=True,
     )
     kpi_car = _kpi_children(
         "Capital Adequacy Ratio", _fmt_pct(latest["car"]),
@@ -194,13 +206,13 @@ def update_dashboard(segments: list, n_months: int) -> tuple:
     for seg in segments:
         seg_df = df[df["segment"] == seg].sort_values("month")
         fig_portfolio.add_trace(go.Scatter(
-            x=seg_df["month"], y=seg_df["portfolio_value"],
+            x=seg_df["month"], y=seg_df["portfolio_value"] / 1e9,
             mode="lines+markers", name=seg,
         ))
     fig_portfolio.update_layout(
         title="Portfolio Value Over Time",
-        xaxis_title="Month", yaxis_title="Portfolio Value (£)",
-        yaxis_tickprefix="£", yaxis_tickformat=",.0f",
+        xaxis_title="Month", yaxis_title="Portfolio Value",
+        yaxis_tickprefix="£", yaxis_ticksuffix="bn", yaxis_tickformat=".2f",
         legend_title="Segment", hovermode="x unified",
     )
 
@@ -213,8 +225,8 @@ def update_dashboard(segments: list, n_months: int) -> tuple:
         ))
     fig_var.update_layout(
         title="Value at Risk (VaR) by Segment",
-        xaxis_title="Month", yaxis_title="VaR",
-        yaxis_tickformat=".1%", barmode="group",
+        xaxis_title="Month", yaxis_title="VaR (%)",
+        yaxis_tickformat=".1f", yaxis_ticksuffix="%", barmode="group",
         legend_title="Segment", hovermode="x unified",
     )
 

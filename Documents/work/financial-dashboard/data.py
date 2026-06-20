@@ -10,8 +10,8 @@ _PARAMS: dict[str, dict] = {
         "portfolio_growth": 0.008,
         "npl_base": 0.032,
         "npl_vol": 0.003,
-        "var_base": 0.018,
-        "var_vol": 0.002,
+        "var_base": 18,
+        "var_vol": 0.2,
         "car_base": 0.148,
         "car_vol": 0.005,
     },
@@ -20,8 +20,8 @@ _PARAMS: dict[str, dict] = {
         "portfolio_growth": 0.005,
         "npl_base": 0.021,
         "npl_vol": 0.004,
-        "var_base": 0.025,
-        "var_vol": 0.003,
+        "var_base": 25,
+        "var_vol": 0.3,
         "car_base": 0.162,
         "car_vol": 0.006,
     },
@@ -30,8 +30,8 @@ _PARAMS: dict[str, dict] = {
         "portfolio_growth": 0.012,
         "npl_base": 0.055,
         "npl_vol": 0.005,
-        "var_base": 0.031,
-        "var_vol": 0.004,
+        "var_base": 31,
+        "var_vol": 0.4,
         "car_base": 0.135,
         "car_vol": 0.007,
     },
@@ -53,8 +53,8 @@ def _generate_segment(segment: str, rng: np.random.Generator) -> pd.DataFrame:
         p["npl_base"] + rng.normal(0, p["npl_vol"], 12), 0.005, 0.15
     ).round(4)
     var = np.clip(
-        p["var_base"] + rng.normal(0, p["var_vol"], 12), 0.005, 0.10
-    ).round(4)
+        p["var_base"] + rng.normal(0, p["var_vol"], 12), 1, 50
+    ).round(1)
     car = np.clip(
         p["car_base"] + rng.normal(0, p["car_vol"], 12), 0.08, 0.30
     ).round(4)
